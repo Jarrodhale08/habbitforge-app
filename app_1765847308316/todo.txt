@@ -1,0 +1,148 @@
+================================================================================
+                    HABITFORGE - PRE-PUBLICATION CHECKLIST
+================================================================================
+
+================================================================================
+DATABASE MIGRATION
+================================================================================
+
+[ ] RUN MIGRATION ON SUPABASE BUILD PROJECT
+    1. Go to https://supabase.com/dashboard
+    2. Select project: J&H Tech | Build (kazhissaknwmagcribxq)
+    3. Go to SQL Editor
+    4. Copy contents of: supabase/migrations/001_habitforge_schema.sql
+    5. Execute the migration
+    6. Verify tables created: habits, habit_logs, user_settings, profiles
+
+================================================================================
+REVENUECAT SETUP - REQUIRED BEFORE APP STORE SUBMISSION
+================================================================================
+
+[ ] CREATE REVENUECAT ACCOUNT
+    - Go to https://revenuecat.com
+    - Create new project for "HabitForge"
+    - Copy API key to .env as EXPO_PUBLIC_REVENUECAT_API_KEY
+
+[ ] APP STORE PRODUCTS (iOS)
+    1. Go to App Store Connect -> Your App -> In-App Purchases
+    2. Create auto-renewable subscription group "HabitForge Pro"
+    3. Add products:
+       - habitforge_monthly ($4.99/month)
+       - habitforge_yearly ($39.99/year)
+       - habitforge_lifetime ($99.99 one-time) [optional]
+    4. Configure 7-day free trial:
+       - Edit subscription product
+       - Under "Subscription Prices" -> "Introductory Offers"
+       - Add Free Trial: 7 days, Free
+
+[ ] GOOGLE PLAY PRODUCTS (Android)
+    1. Go to Play Console -> Your App -> Monetize -> Subscriptions
+    2. Create matching subscription products with same IDs
+    3. Configure free trial offer: 7 days
+
+[ ] REVENUECAT CONFIGURATION
+    1. Import products from App Store Connect and Play Console
+    2. Create Entitlement: "habitforge_pro"
+    3. Attach all subscription products to the entitlement
+    4. Create "default" Offering with Monthly/Yearly packages
+    5. Design paywall in Paywall Editor
+
+================================================================================
+SUPABASE AUTH CONFIGURATION
+================================================================================
+
+[ ] ENABLE EMAIL/PASSWORD AUTH
+    1. Go to Supabase Dashboard -> Authentication -> Providers
+    2. Enable Email provider
+    3. Configure settings:
+       - Enable email confirmations (optional)
+       - Set redirect URLs for password reset
+
+[ ] CONFIGURE EMAIL TEMPLATES (Optional)
+    1. Go to Authentication -> Email Templates
+    2. Customize confirmation, password reset emails
+    3. Update sender name to "HabitForge"
+
+================================================================================
+EAS BUILD SETUP
+================================================================================
+
+[ ] LINK TO YOUR EXPO ACCOUNT
+    1. cd to app directory
+    2. Run: npx eas init
+    3. Follow prompts to link to your Expo account
+    4. Update projectId in app.json if different
+
+[ ] UPDATE BUNDLE IDENTIFIERS
+    - iOS: Update bundleIdentifier in app.json if needed
+    - Android: Update package in app.json if needed
+
+================================================================================
+TESTING
+================================================================================
+
+[ ] TEST ONBOARDING FLOW
+    - Clear AsyncStorage to reset onboarding
+    - Verify all 5 slides display correctly
+    - Test "Start Free Trial" navigates to subscription
+    - Test "Maybe Later" navigates to home
+
+[ ] TEST HABIT TRACKING
+    - Add a new habit
+    - Complete a habit
+    - Verify streak calculation
+    - Test pull-to-refresh
+
+[ ] TEST SUPABASE SYNC
+    - Sign up with email
+    - Create habits
+    - Verify data persists after app restart
+    - Verify data syncs to Supabase tables
+
+[ ] TEST DARK THEME
+    - Verify all screens use dark theme
+    - Check text readability
+    - Verify no light theme colors remain
+
+================================================================================
+PRODUCTION DEPLOYMENT
+================================================================================
+
+[ ] MIGRATE TO PRODUCTION SUPABASE
+    1. Run migration SQL on Production project (aweahqgyrthpdxrnzaoi)
+    2. Update .env with Production credentials:
+       EXPO_PUBLIC_SUPABASE_URL=https://aweahqgyrthpdxrnzaoi.supabase.co
+       EXPO_PUBLIC_SUPABASE_ANON_KEY=<production_anon_key>
+
+[ ] BUILD FOR PRODUCTION
+    - iOS: npx eas build --platform ios --profile production
+    - Android: npx eas build --platform android --profile production
+
+[ ] APP STORE SUBMISSION
+    - Screenshots (iPhone 6.5", iPhone 5.5", iPad Pro)
+    - App description, keywords, what's new
+    - Privacy policy URL
+    - Support URL
+
+================================================================================
+ASSET CHECKLIST
+================================================================================
+
+[ ] APP ICON (1024x1024)
+[ ] SPLASH SCREEN (dark theme with #111827 background)
+[ ] NOTIFICATION ICON (96x96 for Android)
+[ ] SCREENSHOTS for App Store
+
+================================================================================
+NOTES
+================================================================================
+
+App ID: habitforge
+Primary Color: #8B5CF6 (Purple)
+Background: #111827 (Dark Gray)
+Surface: #1F2937 (Darker Gray)
+
+Build Project: kazhissaknwmagcribxq (J&H Tech | Build)
+Production Project: aweahqgyrthpdxrnzaoi (J&H Tech | Production)
+
+================================================================================
