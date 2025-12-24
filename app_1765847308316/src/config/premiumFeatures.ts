@@ -45,21 +45,27 @@ export const PREMIUM_FEATURES: PremiumFeature[] = [
 ];
 
 export const FREE_TIER_LIMITS = {
-  itemsPerDay: 5,
-  savedItems: 10,
+  maxHabits: 5,
+  maxCategories: 3,
+  habitReminders: 2,
   historyDays: 7,
+  cloudSync: false,
+  advancedAnalytics: false,
+  customIcons: false,
   exportEnabled: false,
   adsEnabled: true,
-  customizationEnabled: false,
 };
 
 export const PREMIUM_TIER_LIMITS = {
-  itemsPerDay: Infinity,
-  savedItems: Infinity,
+  maxHabits: Infinity,
+  maxCategories: Infinity,
+  habitReminders: Infinity,
   historyDays: 365,
+  cloudSync: true,
+  advancedAnalytics: true,
+  customIcons: true,
   exportEnabled: true,
   adsEnabled: false,
-  customizationEnabled: true,
 };
 
 export function getFeatureLimit(feature: keyof typeof FREE_TIER_LIMITS, isPremium: boolean) {
@@ -78,7 +84,24 @@ export function canAccessFeature(feature: string, isPremium: boolean): boolean {
     'analytics',
     'sync',
     'backup',
+    'custom',
   ];
 
   return !restrictedFeatures.some(r => feature.toLowerCase().includes(r));
+}
+
+/**
+ * Check if habit limit has been reached
+ */
+export function isHabitLimitReached(currentCount: number, isPremium: boolean): boolean {
+  if (isPremium) return false;
+  return currentCount >= FREE_TIER_LIMITS.maxHabits;
+}
+
+/**
+ * Get remaining habits for free tier users
+ */
+export function getRemainingHabits(currentCount: number, isPremium: boolean): number | 'unlimited' {
+  if (isPremium) return 'unlimited';
+  return Math.max(0, FREE_TIER_LIMITS.maxHabits - currentCount);
 }

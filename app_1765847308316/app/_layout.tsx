@@ -4,6 +4,8 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '../src/theme/colors';
+import { useNotificationInit } from '../src/hooks/useNotificationInit';
+import { useSubscriptionStore } from '../src/stores/subscriptionStore';
 
 import '../global.css';
 
@@ -30,8 +32,16 @@ function RootLayoutNav() {
   const [isLoading, setIsLoading] = useState(true);
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
 
+  // Initialize push notifications
+  useNotificationInit();
+
+  // Initialize RevenueCat subscription
+  const { initialize } = useSubscriptionStore();
+
   useEffect(() => {
     checkOnboardingStatus();
+    // Initialize RevenueCat
+    initialize();
   }, []);
 
   const checkOnboardingStatus = async () => {

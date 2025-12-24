@@ -15,6 +15,8 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../src/theme/colors';
 import { useHabitsStore, Habit, HabitCategory } from '../../src/stores/habitsStore';
+import { useSubscriptionStore } from '../../src/stores/subscriptionStore';
+import { FREE_TIER_LIMITS, isHabitLimitReached, getRemainingHabits } from '../../src/config/premiumFeatures';
 
 const CATEGORY_ICONS: Record<HabitCategory, keyof typeof Ionicons.glyphMap> = {
   health: 'heart',
@@ -53,10 +55,17 @@ export default function HomeScreen() {
     getDailyProgress,
   } = useHabitsStore();
 
+  const { isPremium } = useSubscriptionStore();
+
   const [refreshing, setRefreshing] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newHabitName, setNewHabitName] = useState('');
   const [newHabitCategory, setNewHabitCategory] = useState<HabitCategory>('health');
+
+  // Calculate limit status
+  const habitCount = habits.length;
+  const limitReached = isHabitLimitReached(habitCount, isPremium);
+  const remainingHabits = getRemainingHabits(habitCount, isPremium);
 
   useEffect(() => {
     fetchHabits();
@@ -71,6 +80,13 @@ export default function HomeScreen() {
   const handleAddHabit = async () => {
     if (!newHabitName.trim()) return;
 
+    // Check limit before adding
+    if (limitReached) {
+      setShowAddModal(false);
+      router.push('/subscription');
+      return;
+    }
+
     await addHabit({
       name: newHabitName.trim(),
       category: newHabitCategory,
@@ -82,6 +98,14 @@ export default function HomeScreen() {
 
     setNewHabitName('');
     setShowAddModal(false);
+  };
+
+  const handleOpenAddModal = () => {
+    if (limitReached) {
+      router.push('/subscription');
+    } else {
+      setShowAddModal(true);
+    }
   };
 
   const handleCompleteHabit = async (habitId: string) => {
@@ -135,12 +159,41 @@ export default function HomeScreen() {
             <Text style={styles.title}>HabitForge</Text>
           </View>
           <TouchableOpacity
-            style={styles.addButton}
-            onPress={() => setShowAddModal(true)}
+            style={[
+              styles.addButton,
+              limitReached && styles.addButtonLimited,
+            ]}
+            onPress={handleOpenAddModal}
           >
-            <Ionicons name="add" size={24} color={colors.text.primary} />
+            <Ionicons
+              name={limitReached ? "lock-closed" : "add"}
+              size={24}
+              color={limitReached ? "#FFFFFF" : colors.text.primary}
+            />
           </TouchableOpacity>
         </View>
+
+        {/* Premium Banner for Free Users */}
+        {!isPremium && (
+          <TouchableOpacity
+            style={styles.premiumBanner}
+            onPress={() => router.push('/subscription')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.premiumIconContainer}>
+              <Ionicons name="star" size={24} color="#F59E0B" />
+            </View>
+            <View style={styles.premiumContent}>
+              <Text style={styles.premiumTitle}>Upgrade to Pro</Text>
+              <Text style={styles.premiumSubtitle}>
+                {remainingHabits === 0
+                  ? 'Habit limit reached - Upgrade for unlimited habits'
+                  : `${remainingHabits} free habit${remainingHabits === 1 ? '' : 's'} remaining`}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#D1D5DB" />
+          </TouchableOpacity>
+        )}
 
         {/* Daily Progress Card */}
         <View style={styles.progressCard}>
@@ -173,7 +226,7 @@ export default function HomeScreen() {
             </Text>
             <TouchableOpacity
               style={styles.primaryButton}
-              onPress={() => setShowAddModal(true)}
+              onPress={handleOpenAddModal}
             >
               <Ionicons name="add" size={24} color={colors.text.inverse} />
               <Text style={styles.primaryButtonText}>Add First Habit</Text>
@@ -382,6 +435,41 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface.elevated,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  addButtonLimited: {
+    backgroundColor: colors.primary.DEFAULT,
+  },
+  premiumBanner: {
+    backgroundColor: '#1F2937',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#374151',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  premiumIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#451A03',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  premiumContent: {
+    flex: 1,
+  },
+  premiumTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text.primary,
+    marginBottom: 2,
+  },
+  premiumSubtitle: {
+    fontSize: 13,
+    color: colors.text.secondary,
   },
   progressCard: {
     backgroundColor: colors.surface.DEFAULT,
